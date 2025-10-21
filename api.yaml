@@ -1,0 +1,126 @@
+openapi: 3.0.3
+info:
+  title: Movie Ticket Payment API
+  description: |
+    This API allows users to make payments for movie ticket reservations
+    using a credit or debit card. It supports creating, viewing, and deleting
+    payment records related to reservations.
+  version: 1.0.0
+
+servers:
+  - url: https://api.movietheater.com/v1
+    description: Production server
+
+paths:
+  /payments:
+    post:
+      summary: Make a payment
+      description: |
+        Processes a payment for a movie ticket using a credit or debit card.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - cardNumber
+                - cardExpiry
+                - cardCVV
+                - amount
+              properties:
+                reservationId:
+                  type: string
+                  example: "resv_78213"
+                cardNumber:
+                  type: string
+                  example: "1234567899999999"
+                cardExpiry:
+                  type: string
+                  example: "12/30"
+                cardCVV:
+                  type: string
+                  example: "456"
+                amount:
+                  type: number
+                  format: float
+                  example: 25.50
+      responses:
+        "200":
+          description: Payment successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  paymentId:
+                    type: string
+                    example: "pay_90341"
+                  status:
+                    type: string
+                    example: "Payment Successful"
+                  ticketId:
+                    type: string
+                    example: "tick_45120"
+        "400":
+          description: Invalid card details or missing fields
+        "402":
+          description: Payment declined (insufficient funds or invalid card)
+        "500":
+          description: Internal server error
+
+  /payments/{paymentId}:
+    get:
+      summary: Retrieve payment details
+      description: Returns information about a specific payment.
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          description: Unique ID of the payment
+          schema:
+            type: string
+            example: "pay_90341"
+      responses:
+        "200":
+          description: Payment record found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  paymentId:
+                    type: string
+                  reservationId:
+                    type: string
+                  amount:
+                    type: number
+                    format: float
+                  status:
+                    type: string
+                  timestamp:
+                    type: string
+                    format: date-time
+        "404":
+          description: Payment not found
+
+    delete:
+      summary: Cancel or delete a payment record
+      description: |
+        Deletes a specific payment record.
+      parameters:
+        - name: paymentId
+          in: path
+          required: true
+          schema:
+            type: string
+            example: "pay_90341"
+      responses:
+        "200":
+          description: Payment record deleted successfully
+        "400":
+          description: Payment cannot be deleted (ticket already issued)
+        "404":
+          description: Payment record not found
+        "500":
+          description: Internal server error
